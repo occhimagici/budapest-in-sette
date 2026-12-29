@@ -212,7 +212,7 @@ for(const b of document.querySelectorAll('[data-k]'))b.setAttribute('aria-presse
 $('say').innerHTML=say(L,S);$('pod').innerHTML=podio(L,S);$('pod').hidden=!L.length;$('by').textContent='Ordinata per '+C[S.c][1]+': '+L.length+(L.length==1?' alloggio':' alloggi')+(L.some(o=>o.ev)?', gli sconsigliati in fondo':'');
 const box=$('list'),show=new Set(L);for(const o of A)$('c-'+o.u).hidden=!show.has(o);
 L.forEach((o,i)=>{const e=$('c-'+o.u);e.querySelector('.rk').textContent=i+1;e.classList.toggle('t3',i<3&&!o.ev);const m=e.querySelector('.mx');m.firstChild.textContent=C[S.c][3](o);m.lastChild.textContent=unit(o,S.c);box.append(e)});
-drawPins();msg();try{window.claude?.hot?.snapshot(()=>S)}catch{}};
+drawPins();msg();try{sessionStorage.setItem('bp7',JSON.stringify(S))}catch{}try{window.claude?.hot?.snapshot(()=>S)}catch{}};
 let edited=false;const msg=()=>{if(!edited)$('msg').value='Budapest, 2-5 marzo 2027, siamo in 7. '+C[S.c][0]+':\n\n'+L.filter(o=>!o.ev).slice(0,3).map((o,i)=>`${i+1}. ${o.n}, ${o.a} € a testa, voto ${f1(o.v)}\n${o.url}`).join('\n\n')+'\n\nChi vota cosa?';$('wa').href='https://wa.me/?text='+encodeURIComponent($('msg').value)};
 const copy=async(s,el)=>{let ok=false;const a=document.createElement('textarea');a.value=s;a.readOnly=true;a.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.append(a);a.focus({preventScroll:true});a.setSelectionRange(0,s.length);try{ok=document.execCommand('copy')}catch{}a.remove();if(!ok)try{await navigator.clipboard.writeText(s);ok=true}catch{}const t=el.textContent;el.textContent=ok?'Copiato':'Copia non riuscita';setTimeout(()=>el.textContent=t,1800)};
 const openCard=u=>{const e=$('c-'+u);if(!e)return;if(e.hidden){S={...S,b:999,ba:0,l:'all'};draw()}e.querySelector('details').open=true;go(e)};
@@ -222,7 +222,7 @@ else if(c)copy(A.find(o=>o.u==c.dataset.c).url,c);
 else if(z){const v=z.dataset.z;v=='+'?setZoom(zoom*1.5):v=='-'?setZoom(zoom/1.5):v=='all'?setZoom(1):setZoom(3.2,47.4985,19.0665)}
 else if(a){e.preventDefault();const u=a.dataset.u;if(u){sel=u;drawPins()}else{const h=a.getAttribute('href').slice(1);h.startsWith('c-')?openCard(h.slice(2)):go($(h))}}});
 const solo=(()=>{try{return top===self}catch{return false}})();
-document.addEventListener('click',e=>{const a=e.target.closest('a[href^="https"]');if(!a)return;if(solo){a.target='_blank';a.rel='noopener';return}const url=a.href,at=a.closest('.bt')||a.closest('#pod');setTimeout(()=>{if(document.visibilityState!='visible')return;document.querySelector('.nolink')?.remove();const d=document.createElement('div');d.className='nolink';d.innerHTML='<p><b>Non si è aperto?</b> Copiate il link e incollatelo in Safari, oppure tenete premuto sull’indirizzo.</p><a class="ur"></a><button type="button" class="al">Copia link</button>';const u=d.querySelector('.ur');u.href=url;u.textContent=url.split('?')[0].replace('https://www.','');d.querySelector('button').onclick=v=>copy(url,v.currentTarget);at.after(d)},900)});
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="https"]');if(!a)return;if(solo)return;const url=a.href,at=a.closest('.bt')||a.closest('#pod');setTimeout(()=>{if(document.visibilityState!='visible')return;document.querySelector('.nolink')?.remove();const d=document.createElement('div');d.className='nolink';d.innerHTML='<p><b>Non si è aperto?</b> Copiate il link e incollatelo in Safari, oppure tenete premuto sull’indirizzo.</p><a class="ur"></a><button type="button" class="al">Copia link</button>';const u=d.querySelector('.ur');u.href=url;u.textContent=url.split('?')[0].replace('https://www.','');d.querySelector('button').onclick=v=>copy(url,v.currentTarget);at.after(d)},900)});
 document.addEventListener('touchstart',()=>{},{passive:true});
 $('ff').addEventListener('submit',e=>{e.preventDefault();const t=$('free').value.toLowerCase().replace(/[’']/g,' '),W={due:2,tre:3,quattro:4},N={c:S.c,b:999,ba:0,l:S.l},got=[];let m;
 if(m=t.match(/(\d{2,4})\s*(€|euro|a testa)/)||t.match(/(?:max|massimo|budget|sotto(?: i)?|fino a)\s*(?:€\s*)?(\d{2,4})/)){N.b=+m[1]>120?Math.round(m[1]/7):+m[1];got.push('fino a '+N.b+' € a testa')}
@@ -231,6 +231,6 @@ const R={z:/local|movida|divert|serat|ballar|\bpub\b|ruin|nott(?!i\b)/,p:/econom
 if(got.length){S=N;draw();$('und').textContent='Ho capito: '+got.join(', ')+'.';$('free').blur();setTimeout(()=>go($('podio')),350)}else $('und').textContent='Non ho capito. Provate con prezzo, bagni, locali, centro o pulizia.'});
 $('msg').addEventListener('input',()=>{edited=true;msg()});$('cp').addEventListener('click',e=>copy($('msg').value,e.currentTarget));
 let lw=0;addEventListener('resize',()=>{if(mapw()!=lw){lw=mapw();setZoom(zoom)}});
-lw=mapw();draw();setZoom(2.1,47.4985,19.0625);
+try{const d=JSON.parse(sessionStorage.getItem('bp7'));if(d&&C[d.c])S={...S,...d}}catch{}lw=mapw();draw();setZoom(2.1,47.4985,19.0625);
 try{window.claude?.hot?.ready?.(d=>{if(d&&C[d.c]){S={...S,...d};draw()}})}catch{}
 }</script></body></html>
