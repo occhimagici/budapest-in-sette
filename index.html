@@ -15,7 +15,14 @@ button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}butto
 .bt{display:grid;grid-template-columns:1.5fr 1fr;gap:8px;margin-top:12px}:focus-visible{outline:3px solid var(--riv);outline-offset:2px}
 .rk{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--ink);color:#fff;font-size:18px;font-weight:800}
 .nolink{background:#fff3c4;color:var(--ink);border-radius:14px;padding:12px;margin-top:10px;font-size:15px}.nolink .ur{display:block;margin:8px 0;overflow-wrap:anywhere;color:#0c5865;font-weight:600;-webkit-user-select:all;user-select:all}
+html{scroll-padding-top:74px}
+.live{position:sticky;top:0;z-index:9;background:var(--ink);color:#fff;padding:9px 16px}.live>div{max-width:1048px;margin:auto}.lb{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}.lb .go{padding:8px 16px;font-size:17px;gap:8px}.lb svg{width:20px;height:20px;flex:none}.lb span{font-size:14px;line-height:1.25}
+#lp{max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow:auto;overscroll-behavior:contain;padding:12px 0 6px}.ld{display:grid;grid-template-columns:.6fr 1fr 1fr;gap:8px;margin:10px 0}.ld label{font-size:14px}.ld input{display:block;width:100%;height:46px;margin-top:3px;border:0;border-radius:11px;padding:0 9px;background:#fff;color:var(--ink);font:16px -apple-system,sans-serif;-webkit-appearance:none;appearance:none}.lg{display:grid;gap:8px;margin-bottom:14px}.lg .al{background:#fff;border-color:#fff}.live p{font-size:15px}
+@media(max-width:360px){.ld{grid-template-columns:1fr 1fr}}
 </style></head><body>
+<div class="live"><div><div class="lb"><button type="button" class="go" id="agg" aria-expanded="false" aria-controls="lp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6"/><path d="M20 4v7h-7"/></svg>Aggiorna</button><span id="lu">Controllati il 29/12 alle 22:55:<br>21 su 21 liberi, 2-5 marzo</span></div>
+<div id="lp" hidden><p>Toccate un sito: mostra disponibilità e prezzi di questo momento.</p><div class="ld"><label for="np">Persone<input id="np" type="number" inputmode="numeric" min="1" max="16"></label><label for="d1">Arrivo<input id="d1" type="date"></label><label for="d2">Partenza<input id="d2" type="date"></label></div><p id="le" aria-live="polite"></p>
+<div class="lg"><a class="go" id="lk">Booking, con i vostri filtri</a><a class="al" id="la">Airbnb</a><a class="al" id="lv">Vrbo</a></div><p style="font-weight:700;margin-bottom:6px">I vostri primi tre, adesso su Booking</p><div class="lg" id="l3"></div></div></div></div>
 <style>
 header{padding-top:26px}header p{font-size:17px;margin-top:8px}.jump{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:16px}.jump a{letter-spacing:-.01em;display:grid;place-items:center;min-height:44px;background:var(--ink);color:#fff;border-radius:12px;font-weight:700;font-size:clamp(13px,3.9vw,15px);text-decoration:none}
 </style>
@@ -201,34 +208,45 @@ const pins=(L,w,sel)=>{const h=w*1.109,q=L.map((o,i)=>{const[x,y]=px(o.la,o.ln);
 for(let n=0;n<260;n++)for(const a of q){for(const b of q)if(a!==b){const dx=a.x-b.x||.1,dy=a.y-b.y,d=Math.hypot(dx,dy);if(d<37){const m=(37-d)/4;a.x+=dx/d*m;a.y+=dy/d*m;b.x-=dx/d*m;b.y-=dy/d*m}}for(const[x,y]of fx){const dx=a.x-x||.1,dy=a.y-y,d=Math.hypot(dx,dy);if(d<23){a.x+=dx/d*(23-d)/2;a.y+=dy/d*(23-d)/2}}a.x+=(a.X-a.x)*.01;a.y+=(a.Y-a.y)*.01;a.x=Math.min(w-19,Math.max(19,a.x));a.y=Math.min(h-19,Math.max(19,a.y))}
 const r=x=>Math.round(x*10)/10;return`<svg class="ln" viewBox="0 0 ${r(w)} ${r(h)}" aria-hidden="true">${q.map(p=>`<path d="M${r(p.X)} ${r(p.Y)}L${r(p.x)} ${r(p.y)}"/><circle cx="${r(p.X)}" cy="${r(p.Y)}" r="3"/>`).join('')}</svg>`+q.map(p=>`<a class="pin${p.i<3&&!p.o.ev?' top':''}${p.o.ev?' ev':''}${p.o.u==sel?' sel':''}" data-u="${p.o.u}" href="#c-${p.o.u}" style="left:${r(p.x/w*100)}%;top:${r(p.y/h*100)}%" aria-label="${p.i+1}, ${p.o.n}">${p.i+1}</a>`).join('')};
 
-const $=i=>document.getElementById(i);let S={c:'t',b:999,ba:0,l:'all'},sel='',zoom=2.1,L=[],ce=[.62,.55],mute=0;
+const $=i=>document.getElementById(i);let S={c:'t',b:999,ba:0,l:'all',np:7,d1:'2027-03-02',d2:'2027-03-05'},sel='',zoom=2.1,L=[],ce=[.62,.55],mute=0;
 const go=el=>el&&el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
 const mapw=()=>$('mb').clientWidth||360;
 const drawPins=()=>{$('pins').innerHTML=pins(L,mapw()*zoom,sel);const i=L.findIndex(o=>o.u==sel);$('mc').innerHTML=i<0?'<p>Nessun alloggio da mostrare con questi filtri.</p>':mini(L[i],i+1)};
 const setZoom=(z,la,ln)=>{const m=$('mb');if(la)ce=px(la,ln);const[cx,cy]=ce;zoom=Math.max(1,m.clientHeight/(m.clientWidth*1.109),Math.min(4.5,z));$('mi').style.width=zoom*100+'%';$('mi').classList.toggle('far',zoom<1.7);mute=Date.now()+250;m.scrollLeft=cx*m.scrollWidth-m.clientWidth/2;m.scrollTop=cy*m.scrollHeight-m.clientHeight/2;drawPins()};
 $('mb').addEventListener('scroll',()=>{const m=$('mb');if(Date.now()>mute&&m.clientWidth==lw)ce=[(m.scrollLeft+m.clientWidth/2)/m.scrollWidth,(m.scrollTop+m.clientHeight/2)/m.scrollHeight]},{passive:true});
-const draw=()=>{L=rank(A,S);sel=L[0]?.u||'';
+const same=()=>S.np==7&&S.d1=='2027-03-02'&&S.d2=='2027-03-05',gg=d=>{const[y,m,g]=d.split('-');return+g+' '+['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'][m-1]+' '+y};
+const live=()=>{const q=`checkin=${S.d1}&checkout=${S.d2}`,n=Math.round((Date.parse(S.d2)-Date.parse(S.d1))/864e5);
+for(const o of A)o.url=`https://www.booking.com/hotel/hu/${o.s}.it.html?${q}&group_adults=${S.np}&no_rooms=1&group_children=0`;
+$('lk').href=`https://www.booking.com/searchresults.it.html?ss=Budapest&${q}&group_adults=${S.np}&no_rooms=1&group_children=0&nflt=`+encodeURIComponent(['review_score=80','privacy_type=3',S.ba?'min_bathrooms='+S.ba:'',S.b<999?`price=EUR-min-${Math.ceil(S.b*S.np/n)}-1`:''].filter(Boolean).join(';'));
+$('la').href=`https://www.airbnb.it/s/Budapest--Ungheria/homes?${q}&adults=${S.np}`;
+$('lv').href=`https://www.vrbo.com/it-it/search?destination=Budapest%2C%20Ungheria&startDate=${S.d1}&endDate=${S.d2}&adults=${S.np}`;
+for(const k of['np','d1','d2'])if($(k).value!=S[k])$(k).value=S[k];
+$('le').textContent=same()?'':'Date o persone cambiate: i prezzi in questa pagina restano quelli del 2-5 marzo per 7. Per i vostri guardate i siti.'};
+const draw=()=>{live();L=rank(A,S);sel=L[0]?.u||'';
 for(const b of document.querySelectorAll('[data-k]'))b.setAttribute('aria-pressed',String(S[b.dataset.k])==b.dataset.v);
 $('say').innerHTML=say(L,S);$('pod').innerHTML=podio(L,S);$('pod').hidden=!L.length;$('by').textContent='Ordinata per '+C[S.c][1]+': '+L.length+(L.length==1?' alloggio':' alloggi')+(L.some(o=>o.ev)?', gli sconsigliati in fondo':'');
 const box=$('list'),show=new Set(L);for(const o of A)$('c-'+o.u).hidden=!show.has(o);
-L.forEach((o,i)=>{const e=$('c-'+o.u);e.querySelector('.rk').textContent=i+1;e.classList.toggle('t3',i<3&&!o.ev);const m=e.querySelector('.mx');m.firstChild.textContent=C[S.c][3](o);m.lastChild.textContent=unit(o,S.c);box.append(e)});
+$('l3').innerHTML=L.filter(o=>!o.ev).slice(0,3).map(o=>`<a class="al" href="${o.url}">${o.n}</a>`).join('');
+L.forEach((o,i)=>{const e=$('c-'+o.u);e.querySelector('a.go').href=o.url;e.querySelector('.rk').textContent=i+1;e.classList.toggle('t3',i<3&&!o.ev);const m=e.querySelector('.mx');m.firstChild.textContent=C[S.c][3](o);m.lastChild.textContent=unit(o,S.c);box.append(e)});
 drawPins();msg();try{sessionStorage.setItem('bp7',JSON.stringify(S))}catch{}try{window.claude?.hot?.snapshot(()=>S)}catch{}};
-let edited=false;const msg=()=>{if(!edited)$('msg').value='Budapest, 2-5 marzo 2027, siamo in 7. '+C[S.c][0]+':\n\n'+L.filter(o=>!o.ev).slice(0,3).map((o,i)=>`${i+1}. ${o.n}, ${o.a} € a testa, voto ${f1(o.v)}\n${o.url}`).join('\n\n')+'\n\nChi vota cosa?';$('wa').href='https://wa.me/?text='+encodeURIComponent($('msg').value)};
+let edited=false;const msg=()=>{if(!edited)$('msg').value='Budapest, '+(same()?'2-5 marzo 2027':'dal '+gg(S.d1)+' al '+gg(S.d2))+', siamo in '+S.np+'. '+C[S.c][0]+':\n\n'+L.filter(o=>!o.ev).slice(0,3).map((o,i)=>`${i+1}. ${o.n}, ${o.a} € a testa, voto ${f1(o.v)}\n${o.url}`).join('\n\n')+'\n\nChi vota cosa?';$('wa').href='https://wa.me/?text='+encodeURIComponent($('msg').value)};
 const copy=async(s,el)=>{let ok=false;const a=document.createElement('textarea');a.value=s;a.readOnly=true;a.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.append(a);a.focus({preventScroll:true});a.setSelectionRange(0,s.length);try{ok=document.execCommand('copy')}catch{}a.remove();if(!ok)try{await navigator.clipboard.writeText(s);ok=true}catch{}const t=el.textContent;el.textContent=ok?'Copiato':'Copia non riuscita';setTimeout(()=>el.textContent=t,1800)};
 const openCard=u=>{const e=$('c-'+u);if(!e)return;if(e.hidden){S={...S,b:999,ba:0,l:'all'};draw()}e.querySelector('details').open=true;go(e)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-k]'),a=e.target.closest('a[href^="#"]'),c=e.target.closest('[data-c]'),z=e.target.closest('[data-z]');
 if(b){const v=b.dataset.v;S[b.dataset.k]=/^\d+$/.test(v)?+v:v;$('und').textContent='';draw()}
 else if(c)copy(A.find(o=>o.u==c.dataset.c).url,c);
 else if(z){const v=z.dataset.z;v=='+'?setZoom(zoom*1.5):v=='-'?setZoom(zoom/1.5):v=='all'?setZoom(1):setZoom(3.2,47.4985,19.0665)}
-else if(a){e.preventDefault();const u=a.dataset.u;if(u){sel=u;drawPins()}else{const h=a.getAttribute('href').slice(1);h.startsWith('c-')?openCard(h.slice(2)):go($(h))}}});
+else if(a){e.preventDefault();lpT(false);const u=a.dataset.u;if(u){sel=u;drawPins()}else{const h=a.getAttribute('href').slice(1);h.startsWith('c-')?openCard(h.slice(2)):go($(h))}}});
 const solo=(()=>{try{return top===self}catch{return false}})();
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="https"]');if(!a)return;if(solo)return;const url=a.href,at=a.closest('.bt')||a.closest('#pod');setTimeout(()=>{if(document.visibilityState!='visible')return;document.querySelector('.nolink')?.remove();const d=document.createElement('div');d.className='nolink';d.innerHTML='<p><b>Non si è aperto?</b> Copiate il link e incollatelo in Safari, oppure tenete premuto sull’indirizzo.</p><a class="ur"></a><button type="button" class="al">Copia link</button>';const u=d.querySelector('.ur');u.href=url;u.textContent=url.split('?')[0].replace('https://www.','');d.querySelector('button').onclick=v=>copy(url,v.currentTarget);at.after(d)},900)});
 document.addEventListener('touchstart',()=>{},{passive:true});
-$('ff').addEventListener('submit',e=>{e.preventDefault();const t=$('free').value.toLowerCase().replace(/[’']/g,' '),W={due:2,tre:3,quattro:4},N={c:S.c,b:999,ba:0,l:S.l},got=[];let m;
+$('ff').addEventListener('submit',e=>{e.preventDefault();const t=$('free').value.toLowerCase().replace(/[’']/g,' '),W={due:2,tre:3,quattro:4},N={...S,b:999,ba:0},got=[];let m;
 if(m=t.match(/(\d{2,4})\s*(€|euro|a testa)/)||t.match(/(?:max|massimo|budget|sotto(?: i)?|fino a)\s*(?:€\s*)?(\d{2,4})/)){N.b=+m[1]>120?Math.round(m[1]/7):+m[1];got.push('fino a '+N.b+' € a testa')}
 if(m=t.match(/(\d|due|tre|quattro)\s*bagn/)){N.ba=Math.min(4,W[m[1]]||+m[1]);if(N.ba>1)got.push('almeno '+N.ba+' bagni')}
 const R={z:/local|movida|divert|serat|ballar|\bpub\b|ruin|nott(?!i\b)/,p:/econom|risparm|poco|spend/,q:/pulit|puliz|bell|comfort|comod|nuov/,k:/centr|monument|piedi/,b:/spazi|grand|camer|stanz/,t:/miglior|qualit|top/},k=Object.keys(R).find(k=>R[k].test(t));if(k){N.c=k;got.push(low(C[k][0]))}
 if(got.length){S=N;draw();$('und').textContent='Ho capito: '+got.join(', ')+'.';$('free').blur();setTimeout(()=>go($('podio')),350)}else $('und').textContent='Non ho capito. Provate con prezzo, bagni, locali, centro o pulizia.'});
+const lpT=v=>{$('lp').hidden=!v;$('agg').setAttribute('aria-expanded',v)};$('agg').addEventListener('click',()=>lpT($('lp').hidden));
+for(const k of['np','d1','d2'])$(k).addEventListener('change',e=>{const N={...S,[k]:k=='np'?Math.max(1,Math.min(16,+e.target.value||7)):e.target.value};if(!N.d1||!N.d2){live();return}if(N.d2<=N.d1){if(k=='d1'){const d=new Date(N.d1+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+3);N.d2=d.toISOString().slice(0,10)}else{live();$('le').textContent='La partenza deve essere dopo l’arrivo.';return}}S=N;draw()});
 $('msg').addEventListener('input',()=>{edited=true;msg()});$('cp').addEventListener('click',e=>copy($('msg').value,e.currentTarget));
 let lw=0;addEventListener('resize',()=>{if(mapw()!=lw){lw=mapw();setZoom(zoom)}});
 try{const d=JSON.parse(sessionStorage.getItem('bp7'));if(d&&C[d.c])S={...S,...d}}catch{}lw=mapw();draw();setZoom(2.1,47.4985,19.0625);
